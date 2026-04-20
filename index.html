@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DashScan AI v5</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;background:#EEEEF5;min-height:100vh;color:#1a1a2e}
+:root{
+  --tx1:#1a1a2e;--tx2:#4a4a6a;--tx3:#8888aa;
+  --bg1:#fff;--bg2:#F5F5FA;--bg3:#EAEAF2;
+  --bd2:#D4D4E8;--bd3:#E8E8F2;
+  --acc:#534AB7;--accl:#EEEDFE;--accd:#3c3489;
+  --red:#FF3B30;--redl:#FFECEB;--redd:#C0392B;
+  --ora:#FF9F0A;--oral:#FFF3DC;--orad:#7A4000;
+  --grn:#1D9E75;--grnl:#EAF3DE;--grnd:#27500A;
+  --blue:#007AFF;--bluel:#E5F1FF;
+  --rl:12px;--rm:8px;--rs:6px;
+  --mono:'SFMono-Regular',Consolas,monospace;
+  --shadow:0 1px 4px rgba(0,0,0,.06);
+}
+.app{max-width:660px;margin:0 auto;padding:14px 12px 60px}
+.topbar{background:linear-gradient(135deg,#1a1a2e,#2d2b5e);border-radius:var(--rl);padding:12px 16px;display:flex;align-items:center;gap:10px;margin-bottom:14px;box-shadow:0 2px 10px rgba(83,74,183,.25)}
+.topbar h1{color:#fff;font-size:15px;font-weight:600;flex:1;letter-spacing:.2px}
+.badge{font-size:10px;padding:2px 9px;border-radius:10px;background:#3c3489;color:#CECBF6;font-weight:600}
+.badge.live{background:#1D9E75;color:#fff}
+.card{background:var(--bg1);border:0.5px solid var(--bd3);border-radius:var(--rl);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.lbl{font-size:10px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:9px}
+.pchips{display:flex;gap:6px;margin-bottom:12px}
+.pchip{flex:1;padding:7px 4px;border:0.5px solid var(--bd3);border-radius:var(--rm);font-size:12px;font-weight:500;text-align:center;cursor:pointer;color:var(--tx2);background:var(--bg2);transition:all .15s;user-select:none}
+.pchip.active{border-color:var(--acc);background:var(--accl);color:var(--accd)}
+.pchip:hover:not(.active){background:var(--bg3)}
+.inp-row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.inp{flex:1;padding:8px 10px;border:0.5px solid var(--bd2);border-radius:var(--rm);font-size:13px;background:var(--bg2);color:var(--tx1);outline:none;font-family:inherit}
+.inp:focus{border-color:var(--acc);box-shadow:0 0 0 2px var(--accl)}
+select.inp{cursor:pointer}
+.eye{width:32px;height:32px;border:0.5px solid var(--bd2);border-radius:var(--rm);background:var(--bg2);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--tx2);flex-shrink:0}
+.eye:hover{background:var(--bg3)}
+.hint{font-size:11px;color:var(--tx3);line-height:1.5;margin-bottom:12px}
+.btn{width:100%;padding:11px;background:#1a1a2e;color:#fff;border:none;border-radius:var(--rm);font-size:13px;font-weight:600;cursor:pointer}
+.btn:hover{opacity:.88}.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn-sm{padding:6px 12px;font-size:12px;font-weight:500;border:0.5px solid var(--bd2);border-radius:var(--rm);cursor:pointer;background:var(--bg2);color:var(--tx1)}
+.btn-sm:hover{background:var(--bg3)}
+.btn-link{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;font-size:11px;font-weight:500;border:0.5px solid var(--bd2);border-radius:20px;cursor:pointer;background:var(--bg2);color:var(--tx2);text-decoration:none;transition:all .15s}
+.btn-link:hover{background:var(--bg3)}
+.status-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg2);border-radius:var(--rm);margin-bottom:12px;cursor:pointer;border:0.5px solid var(--bd3)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--grn);flex-shrink:0}
+.dot.off{background:var(--red)}
+.status-left{display:flex;align-items:center;gap:8px}
+.status-model{font-size:12px;color:var(--tx2);font-weight:500}
+.status-key{font-size:11px;font-family:var(--mono);color:var(--tx3)}
+.state-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.state-row::-webkit-scrollbar{height:3px}
+.state-row::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:2px}
+.schip{padding:5px 12px;border:0.5px solid var(--bd2);border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;color:var(--tx2);background:var(--bg2);transition:all .15s;user-select:none;flex-shrink:0}
+.schip.active{border-color:var(--acc);background:var(--accl);color:var(--accd)}
+.tab-row{display:flex;background:var(--bg2);border-radius:var(--rm);padding:3px;margin-bottom:14px}
+.tab{flex:1;padding:7px 0;text-align:center;font-size:12px;font-weight:500;cursor:pointer;border-radius:6px;color:var(--tx2);display:flex;align-items:center;justify-content:center;gap:5px;transition:all .15s}
+.tab.active{background:#fff;color:var(--accd);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.upload-zone{border:1.5px dashed var(--bd2);border-radius:var(--rm);padding:26px 16px;text-align:center;cursor:pointer;background:var(--bg2);transition:all .15s}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--acc);background:var(--accl)}
+.upload-icon{width:26px;height:26px;color:var(--tx3);margin:0 auto 8px;display:block}
+.upload-title{font-size:13px;font-weight:600;color:var(--tx2);margin-bottom:3px}
+.upload-sub{font-size:11px;color:var(--tx3)}
+.preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:5px;margin-top:10px}
+.thumb{border-radius:var(--rs);overflow:hidden;border:0.5px solid var(--bd3);aspect-ratio:16/9;background:var(--bg3);position:relative}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb .rm{position:absolute;top:2px;right:2px;width:15px;height:15px;border-radius:50%;background:rgba(0,0,0,.6);cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:8px}
+.thumb .ts-lbl{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.5);color:#fff;font-size:9px;padding:2px 4px;font-family:var(--mono)}
+.thumb.flagged{border:1.5px solid var(--red)!important}
+.video-meta{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg2);border-radius:var(--rm);margin-bottom:10px;border:0.5px solid var(--bd3)}
+.video-thumb-wrap{width:48px;height:28px;border-radius:4px;overflow:hidden;background:#1a1a2e;flex-shrink:0}
+.video-thumb-wrap video{width:100%;height:100%;object-fit:cover}
+.vi-name{font-weight:500;color:var(--tx1);flex:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vi-stat{font-size:11px;color:var(--tx3);font-family:var(--mono);flex-shrink:0}
+.scan-bar{margin-top:14px;padding-top:14px;border-top:0.5px solid var(--bd3)}
+.scan-summary{display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.sc-chip{font-size:11px;font-weight:600;padding:3px 9px;border-radius:10px;background:var(--bg2);color:var(--tx2);border:0.5px solid var(--bd2)}
+.scan-btns{display:flex;gap:8px}
+.btn-scan{flex:1;padding:12px;background:linear-gradient(135deg,var(--acc),#7B6CE6);color:#fff;border:none;border-radius:var(--rm);font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(83,74,183,.25)}
+.btn-scan:hover{opacity:.88}.btn-scan:disabled{opacity:.35;cursor:not-allowed}
+.btn-stop{padding:12px 18px;background:var(--red);color:#fff;border:none;border-radius:var(--rm);font-size:13px;font-weight:600;cursor:pointer;display:none}
+.btn-stop:hover{opacity:.88}
+.info-banner{font-size:11px;color:var(--tx2);background:var(--bg2);border-left:2.5px solid var(--acc);padding:7px 10px;border-radius:0 var(--rs) var(--rs) 0;margin-bottom:10px;line-height:1.5}
+.prog-card{background:var(--bg1);border:0.5px solid var(--bd3);border-radius:var(--rl);padding:16px;margin-bottom:12px}
+.phase-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.phase-row:last-child{margin-bottom:0}
+.ph-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;background:var(--bg3);margin-top:1px}
+.ph-icon.active{background:var(--accl)}
+.ph-icon.done{background:var(--grnl)}
+.ph-body{flex:1}
+.ph-title{font-size:12px;font-weight:600;color:var(--tx1);margin-bottom:2px}
+.ph-detail{font-size:11px;color:var(--tx3)}
+.prog-track{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-top:5px}
+.prog-fill{height:100%;background:var(--acc);border-radius:2px;transition:width .2s}
+/* ── registry ── */
+.reg-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.rstat{background:var(--bg2);border-radius:var(--rm);padding:10px 12px;border:0.5px solid var(--bd3)}
+.rstat-n{font-size:22px;font-weight:700}
+.rstat-l{font-size:10px;color:var(--tx3);margin-top:2px;text-transform:uppercase;letter-spacing:.5px}
+.veh-card{border:0.5px solid var(--bd3);border-radius:var(--rl);margin-bottom:12px;background:var(--bg1);overflow:hidden;box-shadow:var(--shadow)}
+.veh-header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:0.5px solid var(--bd3);background:var(--bg2)}
+.veh-icon{width:36px;height:36px;border-radius:var(--rm);background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.veh-title{font-size:14px;font-weight:700;color:var(--tx1)}
+.veh-sub{font-size:11px;color:var(--tx3);margin-top:1px}
+.veh-badge-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.veh-badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600;padding:2px 7px;border-radius:8px;background:var(--bg3);color:var(--tx2);border:0.5px solid var(--bd2)}
+.plate-tag{font-family:var(--mono);font-size:12px;font-weight:700;padding:3px 9px;border-radius:var(--rs);background:#1a1a2e;color:#fff;letter-spacing:.8px}
+.unknown-tag{font-size:11px;color:var(--tx3);font-style:italic;padding:3px 8px;border:0.5px dashed var(--bd2);border-radius:var(--rs)}
+.veh-frame{position:relative;background:#111;cursor:pointer}
+.veh-frame img{width:100%;display:block;object-fit:contain;max-height:300px;background:#111}
+.veh-frame-id{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,.75);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;backdrop-filter:blur(4px)}
+.veh-body{padding:12px 14px}
+.viols-list{margin-bottom:10px}
+.viol-row{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:0.5px solid var(--bd3)}
+.viol-row:last-child{border-bottom:none}
+.sev-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.sev-dot.high{background:var(--red)}
+.sev-dot.medium{background:var(--ora)}
+.viol-info{flex:1}
+.viol-name{font-size:12px;font-weight:600;color:var(--tx1)}
+.viol-fine{font-size:11px;color:var(--orad);margin-top:1px;font-weight:500}
+.viol-desc{font-size:11px;color:var(--tx2);margin-top:2px;line-height:1.4}
+.viol-meta{font-size:10px;color:var(--tx3);margin-top:2px}
+.rc-section{background:var(--bg2);border-radius:var(--rm);padding:10px 12px;margin-bottom:10px}
+.rc-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.rc-item{font-size:11px;color:var(--tx2)}<br>.rc-item strong{color:var(--tx1)}
+.rc-loader{font-size:11px;color:var(--tx3);display:flex;align-items:center;gap:6px}
+.spin-sm{width:12px;height:12px;border:2px solid var(--bg3);border-top-color:var(--acc);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.veh-actions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.loc-row{font-size:11px;color:var(--tx3);display:flex;align-items:center;gap:5px;margin-bottom:6px}
+.loc-row strong{color:var(--tx2)}
+.sheets-bar{background:var(--grnl);border:0.5px solid #A8D5C2;border-radius:var(--rm);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.sheets-bar p{font-size:12px;color:var(--grnd);font-weight:500}
+.btn-sheets{padding:8px 16px;background:#1a7a57;color:#fff;border:none;border-radius:var(--rm);font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0}
+.btn-sheets:hover{opacity:.88}.btn-sheets:disabled{opacity:.5;cursor:not-allowed}
+.log{font-size:10px;font-family:var(--mono);color:var(--tx3);margin-top:8px;line-height:1.7;max-height:80px;overflow-y:auto;padding:8px;background:var(--bg2);border-radius:var(--rs)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:#fff;border-radius:var(--rl);padding:20px;max-width:480px;width:100%;max-height:80vh;overflow-y:auto}
+.modal h3{font-size:15px;font-weight:700;margin-bottom:12px}
+.code-block{background:#1a1a2e;color:#CECBF6;font-size:11px;font-family:var(--mono);padding:12px;border-radius:var(--rm);white-space:pre-wrap;line-height:1.6;margin-bottom:12px;overflow-x:auto}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+</style>
+</head>
+<body>
+
+<h2 class="sr-only">DashScan AI — Traffic Violation Analyser</h2>
+<div class="app">
+
+<div class="topbar">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#AFA9EC" stroke-width="1.8"><rect x="2" y="7" width="20" height="12" rx="2"/><path d="M16 3l-4 4-4-4"/><circle cx="12" cy="13" r="2"/></svg>
+  <h1>DashScan AI</h1>
+  <span class="badge" id="topBadge">setup</span>
+</div>
+
+<!-- SETUP -->
+<div id="setupView">
+  <div class="card">
+    <div class="lbl">AI Provider</div>
+    <div class="pchips" id="providerChips">
+      <div class="pchip active" data-p="anthropic" onclick="selectProvider('anthropic')">Claude</div>
+      <div class="pchip" data-p="gemini" onclick="selectProvider('gemini')">Gemini</div>
+      <div class="pchip" data-p="openai" onclick="selectProvider('openai')">OpenAI</div>
+    </div>
+    <div class="lbl">API Key</div>
+    <div class="inp-row">
+      <input class="inp" id="keyInput" type="password" placeholder="sk-ant-... or AIza... or sk-..." autocomplete="off" style="font-family:var(--mono)" oninput="checkSetup()">
+      <div class="eye" onclick="toggleVis('keyInput')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+    </div>
+    <p class="hint" id="keyHint">Get a free key at console.anthropic.com — stored in session only.</p>
+    <div class="lbl">Model</div>
+    <div class="inp-row" style="margin-bottom:16px">
+      <select class="inp" id="modelSelect">
+        <option value="claude-opus-4-5">claude-opus-4-5 (most capable)</option>
+        <option value="claude-sonnet-4-5" selected>claude-sonnet-4-5 (recommended)</option>
+        <option value="claude-haiku-4-5">claude-haiku-4-5 (fastest)</option>
+      </select>
+    </div>
+    <div style="border-top:0.5px solid var(--bd3);padding-top:14px;margin-top:2px">
+      <div class="lbl">Vahan API Key <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--tx3)">(optional — RapidAPI for RC + Owner lookup)</span></div>
+      <div class="inp-row" style="margin-bottom:8px">
+        <input class="inp" id="rapidApiKey" type="password" placeholder="RapidAPI key (get free at rapidapi.com)" style="font-family:var(--mono)">
+        <div class="eye" onclick="toggleVis('rapidApiKey')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+      </div>
+      <div class="lbl" style="margin-top:10px">Google Sheets Webhook <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--tx3)">(optional — <span style="cursor:pointer;color:var(--acc)" onclick="showSheetsSetup()">setup guide</span>)</span></div>
+      <div class="inp-row" style="margin-bottom:6px">
+        <input class="inp" id="sheetsUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+      </div>
+    </div>
+    <button class="btn" style="margin-top:10px" id="startBtn" disabled onclick="startApp()">Launch DashScan</button>
+  </div>
+</div>
+
+<!-- MAIN VIEW -->
+<div id="mainView" style="display:none">
+
+  <div class="status-bar" onclick="toggleSettings()">
+    <div class="status-left">
+      <div class="dot" id="statusDot"></div>
+      <span class="status-model" id="statusModel"></span>
+      <span class="status-key" id="statusKey"></span>
+    </div>
+    <span style="font-size:11px;color:var(--tx3)" id="settingsChevron">⚙ settings</span>
+  </div>
+
+  <div id="settingsPanel" style="display:none" class="card">
+    <div class="lbl">Change API Key</div>
+    <div class="inp-row">
+      <input class="inp" id="editKey" type="password" placeholder="Paste new key…" style="font-family:var(--mono)">
+      <div class="eye" onclick="toggleVis('editKey')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+    </div>
+    <div class="inp-row" style="margin-bottom:10px"><select class="inp" id="editModel">
+      <option value="claude-opus-4-5">claude-opus-4-5</option>
+      <option value="claude-sonnet-4-5">claude-sonnet-4-5</option>
+      <option value="claude-haiku-4-5">claude-haiku-4-5</option>
+    </select></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn-sm" onclick="updateSettings()" style="flex:1">Update</button>
+      <button class="btn-sm" onclick="clearApp()" style="color:var(--redd);border-color:#F09595">Reset</button>
+    </div>
+  </div>
+
+  <!-- State -->
+  <div class="card" style="padding:12px 16px">
+    <div class="lbl">State / Region</div>
+    <div class="state-row" id="stateChips">
+      <div class="schip active" data-s="karnataka"  onclick="selectState(this,'karnataka')">🏙️ Karnataka</div>
+      <div class="schip" data-s="telangana" onclick="selectState(this,'telangana')">🌆 Telangana / Hyd</div>
+      <div class="schip" data-s="andhra"    onclick="selectState(this,'andhra')">🌊 Andhra Pradesh</div>
+      <div class="schip" data-s="kerala"    onclick="selectState(this,'kerala')">🌴 Kerala</div>
+      <div class="schip" data-s="tamilnadu" onclick="selectState(this,'tamilnadu')">🏛️ Tamil Nadu</div>
+    </div>
+  </div>
+
+  <!-- Upload -->
+  <div class="card">
+    <div class="tab-row">
+      <div class="tab active" id="tabImg" onclick="switchTab('images')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9l4-4 4 4 4-4 4 4"/><circle cx="8.5" cy="13.5" r="1.5"/></svg> Images
+      </div>
+      <div class="tab" id="tabVid" onclick="switchTab('video')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Video
+      </div>
+    </div>
+
+    <div id="panelImg">
+      <div class="upload-zone" id="dropZone" onclick="document.getElementById('fileInput').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+        <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <div class="upload-title">Drop images or click to browse</div>
+        <div class="upload-sub">JPG / PNG — up to 20 frames</div>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" multiple style="display:none" onchange="handleFiles(this.files)">
+      <div class="preview-grid" id="previewGrid"></div>
+    </div>
+
+    <div id="panelVid" style="display:none">
+      <div class="upload-zone" id="videoDropZone" onclick="document.getElementById('videoInput').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleVideoDrop(event)">
+        <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        <div class="upload-title">Drop a video or click to browse</div>
+        <div class="upload-sub">MP4 / MOV / WebM / AVI</div>
+      </div>
+      <input type="file" id="videoInput" accept="video/*" style="display:none" onchange="handleVideoFile(this.files[0])">
+      <div id="videoInfo" style="display:none;margin-top:10px">
+        <div class="video-meta">
+          <div class="video-thumb-wrap"><video id="videoPreviewEl" muted playsinline></video></div>
+          <div class="vi-name" id="videoName">—</div>
+          <div class="vi-stat" id="videoDurStat">—</div>
+          <button class="btn-sm" onclick="clearVideo()" style="flex-shrink:0">✕</button>
+        </div>
+        <div class="info-banner" id="frameEstimate">Loading…</div>
+        <div class="preview-grid" id="videoFrameGrid"></div>
+      </div>
+    </div>
+
+    <div id="scanBar" style="display:none" class="scan-bar">
+      <div class="scan-summary" id="scanSummary"></div>
+      <div class="scan-btns">
+        <button class="btn-scan" id="scanBtn" onclick="startScan()">🔍 &nbsp;Scan for Violations</button>
+        <button class="btn-stop" id="stopBtn" onclick="stopScan()">⏹ Stop</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div id="progressCard" style="display:none" class="prog-card">
+    <div class="lbl" style="margin-bottom:12px">Analysis Progress</div>
+    <div class="phase-row" id="ph1row" style="display:none">
+      <div class="ph-icon" id="ph1icon">🎞️</div>
+      <div class="ph-body"><div class="ph-title">Frame Extraction</div><div class="ph-detail" id="ph1detail">Waiting…</div><div class="prog-track"><div class="prog-fill" id="ph1fill" style="width:0%"></div></div></div>
+    </div>
+    <div class="phase-row" id="ph2row">
+      <div class="ph-icon" id="ph2icon">🔍</div>
+      <div class="ph-body"><div class="ph-title">Triage Scan — detecting violation frames</div><div class="ph-detail" id="ph2detail">Waiting…</div><div class="prog-track"><div class="prog-fill" id="ph2fill" style="width:0%"></div></div></div>
+    </div>
+    <div class="phase-row" id="ph3row">
+      <div class="ph-icon" id="ph3icon">📋</div>
+      <div class="ph-body"><div class="ph-title">Deep Analysis — plates, bboxes, vehicle registry</div><div class="ph-detail" id="ph3detail">Waiting…</div><div class="prog-track"><div class="prog-fill" id="ph3fill" style="width:0%"></div></div></div>
+    </div>
+    <div class="phase-row" id="ph35row" style="display:none">
+      <div class="ph-icon" id="ph35icon">🔁</div>
+      <div class="ph-body"><div class="ph-title">Cross-frame Vehicle Deduplication</div><div class="ph-detail" id="ph35detail">Waiting…</div><div class="prog-track"><div class="prog-fill" id="ph35fill" style="width:0%"></div></div></div>
+    </div>
+    <div class="phase-row" id="ph4row" style="display:none">
+      <div class="ph-icon" id="ph4icon">🚗</div>
+      <div class="ph-body"><div class="ph-title">RC / Owner Lookup — Vahan API</div><div class="ph-detail" id="ph4detail">Waiting…</div><div class="prog-track"><div class="prog-fill" id="ph4fill" style="width:0%"></div></div></div>
+    </div>
+  </div>
+
+  <!-- Registry -->
+  <div id="registrySection" style="display:none">
+    <div class="reg-stats" id="regStats"></div>
+    <div id="sheetsBar" style="display:none" class="sheets-bar">
+      <p>📊 Ready to export <strong id="sheetsCount">0</strong> violation records to Google Sheets</p>
+      <button class="btn-sheets" id="sheetsBtn" onclick="exportToSheets()">Export to Sheets</button>
+    </div>
+    <div id="vehicleList"></div>
+    <div class="log" id="logBox"></div>
+  </div>
+
+</div>
+
+<!-- Sheets setup modal -->
+<div id="sheetsModal" class="modal-bg" style="display:none" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal">
+    <h3>📊 Google Sheets Setup</h3>
+    <p style="font-size:12px;color:var(--tx2);margin-bottom:12px;line-height:1.6">Deploy this Google Apps Script as a web app, then paste the URL into the setup screen.</p>
+    <div class="lbl">1. Go to script.google.com → New project → Paste this:</div>
+    <div class="code-block" id="appsScriptCode"></div>
+    <div class="lbl">2. Deploy → New deployment → Web app → Execute as: Me → Access: Anyone → Deploy</div>
+    <p style="font-size:11px;color:var(--tx3);margin-bottom:12px">Copy the Web App URL and paste it in the DashScan setup screen under "Google Sheets Webhook".</p>
+    <button class="btn" onclick="document.getElementById('sheetsModal').style.display='none'">Done</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+const STATE_META={
+  karnataka:{label:'Karnataka/Bengaluru',city:'Bengaluru, Karnataka',law:'Karnataka MV Rules + MV Amendment Act 2019'},
+  telangana:{label:'Telangana/Hyderabad',city:'Hyderabad, Telangana',law:'Telangana MV Rules + GO Ms.108 + HTP e-challan'},
+  andhra:{label:'Andhra Pradesh',city:'Andhra Pradesh',law:'AP Motor Vehicles Rules + MV Amendment Act 2019'},
+  kerala:{label:'Kerala',city:'Kerala',law:'Kerala MV Rules + 2025 AI camera enforcement'},
+  tamilnadu:{label:'Tamil Nadu',city:'Tamil Nadu',law:'Tamil Nadu MV Rules + MV Amendment Act 2019'},
+};
+const FINES={
+  karnataka:{rider_helmet:'₹1,000 + 3-month suspension',pillion_helmet:'₹1,000',triple_riding:'₹1,000',minor_riding:'₹25,000 (guardian) + 3 yr imprisonment','2w_speeding':'₹1,000–₹2,000','2w_mobile':'₹5,000 (repeat ₹10,000)','2w_stunts':'₹1,000–₹5,000 + seizure','2w_no_insurance':'₹2,000 / 3 months','2w_no_license':'₹5,000','2w_no_puc':'₹1,000 (repeat ₹2,000)','2w_no_mirror':'₹100–₹500',driver_seatbelt:'₹1,000',copax_seatbelt:'₹1,000',rear_seatbelt:'₹1,000','4w_speeding':'₹1,000–₹2,000',drunk_driving:'₹10,000 (1st) / ₹15,000 (2nd)','4w_mobile':'₹5,000 (repeat ₹10,000)','4w_overloading':'₹200/extra','4w_no_license':'₹5,000','4w_no_insurance':'₹2,000','4w_no_puc':'₹1,000 (repeat ₹2,000)',red_light:'₹1,000–₹5,000',wrong_side:'₹1,000',lane_cutting:'₹500–₹1,000',illegal_uturn:'₹500',speeding_school:'₹2,000–₹4,000',pedestrian:'₹1,000',no_parking:'₹500 (repeat ₹1,500)',road_rage:'₹1,000–₹5,000',emergency_block:'₹10,000',horn_zone:'₹1,000',no_license:'₹5,000',no_insurance:'₹2,000',no_puc:'₹1,000 (repeat ₹2,000)',invalid_plate:'₹5,000',no_fitness:'₹5,000–₹10,000',dark_tint:'₹100–₹300',modified_vehicle:'₹1,000–₹5,000'},
+  telangana:{rider_helmet:'₹1,000 + 3-month suspension',pillion_helmet:'₹1,000',triple_riding:'₹1,200',minor_riding:'₹25,000 (guardian) + 3 yr imprisonment','2w_speeding':'₹1,000 (repeat ₹2,000)','2w_mobile':'₹1,000','2w_stunts':'₹1,000–₹5,000','2w_no_insurance':'₹2,000','2w_no_license':'₹500 / 3 months','2w_no_puc':'₹1,000','2w_no_mirror':'₹100–₹200',driver_seatbelt:'₹1,000 (repeat ₹2,000)',copax_seatbelt:'₹1,000',rear_seatbelt:'₹1,000','4w_speeding':'₹1,000 (repeat ₹2,000)',drunk_driving:'₹10,000 (1st) / ₹15,000 (2nd)','4w_mobile':'₹1,000','4w_overloading':'₹200/extra','4w_no_license':'₹500 / 3 months','4w_no_insurance':'₹2,000','4w_no_puc':'₹1,000',red_light:'₹1,000–₹5,000 (HTP e-challan)',wrong_side:'₹200–₹1,000',lane_cutting:'₹1,000',illegal_uturn:'₹200',speeding_school:'₹2,000–₹4,000',pedestrian:'₹1,000',no_parking:'₹200 (repeat ₹500)',road_rage:'₹1,000–₹5,000',emergency_block:'₹10,000',horn_zone:'₹1,000',no_license:'₹500 / 3 months',no_insurance:'₹2,000',no_puc:'₹1,000',invalid_plate:'₹200',no_fitness:'₹5,000–₹10,000',dark_tint:'₹100–₹300',modified_vehicle:'₹1,000–₹5,000'},
+  andhra:{rider_helmet:'₹1,000 + suspension',pillion_helmet:'₹1,000',triple_riding:'₹1,000',minor_riding:'₹25,000 (guardian) + 3 yr imprisonment','2w_speeding':'₹1,000–₹2,000','2w_mobile':'₹1,000 (repeat ₹10,000)','2w_stunts':'₹1,000–₹3,000','2w_no_insurance':'₹2,000 / 3 months','2w_no_license':'₹5,000','2w_no_puc':'₹1,000 (repeat ₹2,000)','2w_no_mirror':'₹100–₹300',driver_seatbelt:'₹1,000',copax_seatbelt:'₹1,000',rear_seatbelt:'₹1,000','4w_speeding':'₹2,000–₹4,000',drunk_driving:'₹10,000 + 6 months (1st)','4w_mobile':'₹1,000 (repeat ₹10,000)','4w_overloading':'₹200/extra','4w_no_license':'₹5,000','4w_no_insurance':'₹2,000','4w_no_puc':'₹1,000 (repeat ₹2,000)',red_light:'₹1,000–₹5,000',wrong_side:'₹1,000',lane_cutting:'₹1,000',illegal_uturn:'₹500',speeding_school:'₹2,000–₹4,000',pedestrian:'₹1,000',no_parking:'₹500 (repeat ₹1,500)',road_rage:'₹1,000–₹3,000',emergency_block:'₹10,000',horn_zone:'₹1,000',no_license:'₹5,000',no_insurance:'₹2,000',no_puc:'₹1,000 (repeat ₹2,000)',invalid_plate:'₹150–₹500',no_fitness:'₹5,000–₹10,000',dark_tint:'₹100–₹500',modified_vehicle:'₹1,000–₹5,000'},
+  kerala:{rider_helmet:'₹1,000 + 3-month suspension (AI camera 2025)',pillion_helmet:'₹1,000',triple_riding:'₹1,000',minor_riding:'₹25,000 (guardian — enhanced 2025)','2w_speeding':'₹1,000–₹2,000','2w_mobile':'₹5,000','2w_stunts':'₹1,000–₹5,000','2w_no_insurance':'₹2,000','2w_no_license':'₹5,000','2w_no_puc':'₹10,000 + 6 months (2025)','2w_no_mirror':'₹100–₹500',driver_seatbelt:'₹1,000 (AI camera enforced)',copax_seatbelt:'₹1,000',rear_seatbelt:'₹1,000','4w_speeding':'₹1,000–₹2,000',drunk_driving:'₹10,000 (1st) / ₹15,000 (2nd)','4w_mobile':'₹5,000','4w_overloading':'₹200/extra','4w_no_license':'₹5,000','4w_no_insurance':'₹2,000','4w_no_puc':'₹10,000 + 6 months (2025)',red_light:'₹1,000–₹5,000',wrong_side:'₹1,000',lane_cutting:'₹1,000',illegal_uturn:'₹500',speeding_school:'₹2,000–₹4,000',pedestrian:'₹1,000',no_parking:'₹500–₹1,000',road_rage:'₹1,000–₹5,000',emergency_block:'₹10,000',horn_zone:'₹1,000',no_license:'₹5,000',no_insurance:'₹2,000',no_puc:'₹10,000 + 6 months (2025)',invalid_plate:'₹5,000',no_fitness:'₹5,000–₹10,000',dark_tint:'₹100–₹500',modified_vehicle:'₹1,000–₹5,000'},
+  tamilnadu:{rider_helmet:'₹1,000 + 3-month suspension',pillion_helmet:'₹1,000',triple_riding:'₹1,000',minor_riding:'₹25,000 (guardian) + imprisonment','2w_speeding':'₹1,000–₹2,000','2w_mobile':'₹5,000','2w_stunts':'₹1,000–₹5,000','2w_no_insurance':'₹2,000','2w_no_license':'₹5,000','2w_no_puc':'₹1,000 (repeat ₹2,000)','2w_no_mirror':'₹100–₹300',driver_seatbelt:'₹1,000',copax_seatbelt:'₹1,000',rear_seatbelt:'₹1,000','4w_speeding':'₹1,000–₹2,000',drunk_driving:'₹10,000 + 6 months (1st); ₹15,000 + 2yr (2nd)','4w_mobile':'₹5,000','4w_overloading':'₹200/extra','4w_no_license':'₹5,000','4w_no_insurance':'₹2,000','4w_no_puc':'₹1,000 (repeat ₹2,000)',red_light:'₹1,000–₹5,000',wrong_side:'₹1,000',lane_cutting:'₹1,000',illegal_uturn:'₹500',speeding_school:'₹2,000–₹4,000',pedestrian:'₹1,000',no_parking:'₹500',road_rage:'₹1,000–₹5,000',emergency_block:'₹10,000',horn_zone:'₹1,000',no_license:'₹5,000',no_insurance:'₹2,000',no_puc:'₹1,000 (repeat ₹2,000)',invalid_plate:'₹5,000',no_fitness:'₹5,000–₹10,000',dark_tint:'₹100–₹500',modified_vehicle:'₹1,000–₹5,000'},
+};
+const V_LABELS={rider_helmet:'Rider not wearing helmet',pillion_helmet:'Pillion not wearing helmet',triple_riding:'Triple loading / 3 persons',minor_riding:'Minor riding (under 18)','2w_speeding':'Over-speeding (two-wheeler)','2w_mobile':'Mobile use while riding','2w_stunts':'Stunt / reckless riding','2w_no_insurance':'Riding without insurance','2w_no_license':'Riding without licence','2w_no_puc':'No PUC certificate (2W)','2w_no_mirror':'No rear-view mirror',driver_seatbelt:'Driver not wearing seat belt',copax_seatbelt:'Co-passenger (front) no seat belt',rear_seatbelt:'Rear passenger no seat belt','4w_speeding':'Over-speeding (car/vehicle)',drunk_driving:'Drunk / intoxicated driving','4w_mobile':'Mobile use while driving','4w_overloading':'Passenger overloading','4w_no_license':'Driving without licence','4w_no_insurance':'Driving without insurance','4w_no_puc':'No PUC certificate (4W)',red_light:'Red light / signal jumping',wrong_side:'Wrong side driving',lane_cutting:'Lane cutting / weaving',illegal_uturn:'Illegal U-turn',speeding_school:'Speeding near school/hospital',pedestrian:'Pedestrian right-of-way violation',no_parking:'Illegal / no-parking zone',road_rage:'Road rage / aggressive driving',emergency_block:'Blocking emergency vehicle',horn_zone:'Honking in no-horn zone',no_license:'No valid driving licence',no_insurance:'No valid insurance',no_puc:'No PUC certificate',invalid_plate:'Invalid / missing number plate',no_fitness:'No fitness cert (commercial)',dark_tint:'Illegal dark window tinting',modified_vehicle:'Illegal vehicle modification'};
+const ALL_KEYS=Object.keys(V_LABELS);
+const VEH_ICON={motorcycle:'🏍️',car:'🚗',truck:'🚛',auto:'🛺',bus:'🚌',other:'🚘'};
+const VEH_LABEL={motorcycle:'Bike',car:'Car',truck:'Truck',auto:'Auto',bus:'Bus',other:'Vehicle'};
+const APPS_SCRIPT=`function doPost(e){
+  try{
+    const d=JSON.parse(e.postData.contents);
+    const ss=SpreadsheetApp.getActiveSpreadsheet();
+    let sh=ss.getSheetByName('DashScan')||ss.insertSheet('DashScan');
+    if(sh.getLastRow()===0)sh.appendRow(['Action Date','Action Time','Analysis DateTime',
+      'Location','Vehicle ID / Plate','Vehicle Type','Colour','Violations',
+      'Severity','Est. Fine','State','Source Frame','Owner Name','Insurance Expiry',
+      'RC Status','Challan Status']);
+    d.rows.forEach(r=>sh.appendRow(r));
+    return ContentService.createTextOutput(JSON.stringify({ok:true,added:d.rows.length}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }catch(err){
+    return ContentService.createTextOutput(JSON.stringify({ok:false,error:err.message}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+// ─── App state ────────────────────────────────────────────────────────────────
+let cfg={provider:'anthropic',key:'',model:'claude-sonnet-4-5',rapidApiKey:'',sheetsUrl:''};
+let vehicleRegistry={};
+let vehicleCounters={motorcycle:0,car:0,truck:0,auto:0,bus:0,other:0};
+let frames=[],analysedCount=0,shouldStop=false;
+let selectedState='karnataka';
+let videoFile=null,videoDuration=0,videoLastModified=null;
+let currentTab='images',settingsOpen=false;
+
+// ─── Setup ────────────────────────────────────────────────────────────────────
+document.getElementById('appsScriptCode').textContent=APPS_SCRIPT;
+function showSheetsSetup(){document.getElementById('sheetsModal').style.display='flex';}
+function selectProvider(p){
+  cfg.provider=p;
+  document.querySelectorAll('#providerChips .pchip').forEach(c=>c.classList.remove('active'));
+  document.querySelector(`[data-p="${p}"]`).classList.add('active');
+  const hints={anthropic:'Get a free key at console.anthropic.com',gemini:'Get a free key at aistudio.google.com',openai:'Get a key at platform.openai.com'};
+  document.getElementById('keyHint').textContent=hints[p]+' — stored in session only.';
+  const sel=document.getElementById('modelSelect');
+  if(p==='gemini')sel.innerHTML='<option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (cheap)</option><option value="gemini-2.5-flash">gemini-2.5-flash</option>';
+  else if(p==='openai')sel.innerHTML='<option value="gpt-4o-mini">gpt-4o-mini (cheap)</option><option value="gpt-4o">gpt-4o</option>';
+  else sel.innerHTML='<option value="claude-opus-4-5">claude-opus-4-5</option><option value="claude-sonnet-4-5" selected>claude-sonnet-4-5</option><option value="claude-haiku-4-5">claude-haiku-4-5</option>';
+  checkSetup();
+}
+function toggleVis(id){const el=document.getElementById(id);el.type=el.type==='password'?'text':'password';}
+function checkSetup(){document.getElementById('startBtn').disabled=document.getElementById('keyInput').value.trim().length<8;}
+function mask(k){return k.length<8?k:k.slice(0,6)+'…'+k.slice(-4);}
+function startApp(){
+  cfg.key=document.getElementById('keyInput').value.trim();
+  cfg.model=document.getElementById('modelSelect').value;
+  cfg.rapidApiKey=document.getElementById('rapidApiKey').value.trim();
+  cfg.sheetsUrl=document.getElementById('sheetsUrl').value.trim();
+  document.getElementById('setupView').style.display='none';
+  document.getElementById('mainView').style.display='block';
+  document.getElementById('topBadge').textContent='live';
+  document.getElementById('topBadge').className='badge live';
+  document.getElementById('statusDot').className='dot';
+  document.getElementById('statusModel').textContent=cfg.model;
+  document.getElementById('statusKey').textContent=mask(cfg.key);
+  document.getElementById('editModel').value=cfg.model;
+}
+function toggleSettings(){
+  settingsOpen=!settingsOpen;
+  document.getElementById('settingsPanel').style.display=settingsOpen?'block':'none';
+  document.getElementById('settingsChevron').textContent=settingsOpen?'✕ close':'⚙ settings';
+  if(settingsOpen)document.getElementById('editKey').value=cfg.key;
+}
+function updateSettings(){
+  const k=document.getElementById('editKey').value.trim();
+  if(k.length>=8)cfg.key=k;
+  cfg.model=document.getElementById('editModel').value;
+  document.getElementById('statusModel').textContent=cfg.model;
+  document.getElementById('statusKey').textContent=mask(cfg.key);
+  toggleSettings();
+}
+function clearApp(){
+  cfg={provider:'anthropic',key:'',model:'claude-sonnet-4-5',rapidApiKey:'',sheetsUrl:''};
+  vehicleRegistry={};vehicleCounters={motorcycle:0,car:0,truck:0,auto:0,bus:0,other:0};
+  frames=[];analysedCount=0;videoFile=null;videoDuration=0;
+  document.getElementById('setupView').style.display='block';
+  document.getElementById('mainView').style.display='none';
+  document.getElementById('topBadge').textContent='setup';
+  document.getElementById('topBadge').className='badge';
+  ['previewGrid','videoFrameGrid','vehicleList','logBox'].forEach(id=>document.getElementById(id).innerHTML='');
+  ['scanBar','progressCard','registrySection','videoInfo'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('keyInput').value='';
+  settingsOpen=false;
+}
+function selectState(el,s){
+  selectedState=s;
+  document.querySelectorAll('.schip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ─── Tab / upload ─────────────────────────────────────────────────────────────
+function switchTab(t){
+  currentTab=t;
+  document.getElementById('tabImg').classList.toggle('active',t==='images');
+  document.getElementById('tabVid').classList.toggle('active',t==='video');
+  document.getElementById('panelImg').style.display=t==='images'?'block':'none';
+  document.getElementById('panelVid').style.display=t==='video'?'block':'none';
+  refreshScanBar();
+}
+function handleDrop(e){e.preventDefault();document.getElementById('dropZone').classList.remove('drag');handleFiles(e.dataTransfer.files);}
+function handleFiles(files){
+  Array.from(files).slice(0,20).forEach(f=>{
+    if(!f.type.startsWith('image/'))return;
+    const r=new FileReader();
+    r.onload=ev=>{
+      const id='img-'+Date.now()+Math.random().toString(36).slice(2);
+      frames.push({id,name:f.name,dataUrl:ev.target.result,b64:ev.target.result.split(',')[1],mime:f.type,source:'image'});
+      renderThumb(id,ev.target.result,'','previewGrid');
+      refreshScanBar();
+    };r.readAsDataURL(f);
+  });
+}
+function renderThumb(id,src,label,gridId,flagged=false){
+  const g=document.getElementById(gridId);
+  const d=document.createElement('div');d.className='thumb'+(flagged?' flagged':'');d.id='th-'+id;
+  d.innerHTML=`<img src="${src}"><div class="rm" onclick="removeFrame('${id}')">✕</div>${label?`<div class="ts-lbl">${label}</div>`:''}`;
+  g.appendChild(d);
+}
+function removeFrame(id){
+  frames=frames.filter(f=>f.id!==id);
+  const el=document.getElementById('th-'+id);if(el)el.remove();
+  refreshScanBar();
+}
+function handleVideoDrop(e){e.preventDefault();document.getElementById('videoDropZone').classList.remove('drag');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('video/'))handleVideoFile(f);}
+function handleVideoFile(file){
+  if(!file)return;
+  videoFile=file;
+  videoLastModified=new Date(file.lastModified);
+  const url=URL.createObjectURL(file);
+  const pv=document.getElementById('videoPreviewEl');pv.src=url;pv.load();
+  pv.onloadedmetadata=()=>{
+    videoDuration=pv.duration;
+    document.getElementById('videoDurStat').textContent=fmtTime(videoDuration);
+    const n=Math.min(Math.ceil(videoDuration/1),120);
+    document.getElementById('frameEstimate').textContent=`1 frame/sec → ~${n} frames · video recorded ~${videoLastModified.toLocaleString('en-IN')}`;
+  };
+  document.getElementById('videoName').textContent=file.name;
+  document.getElementById('videoInfo').style.display='block';
+  frames=frames.filter(f=>f.source!=='video');
+  document.getElementById('videoFrameGrid').innerHTML='';
+  refreshScanBar();
+}
+function clearVideo(){
+  videoFile=null;videoDuration=0;frames=frames.filter(f=>f.source!=='video');
+  document.getElementById('videoInfo').style.display='none';
+  document.getElementById('videoFrameGrid').innerHTML='';
+  document.getElementById('videoInput').value='';
+  refreshScanBar();
+}
+function fmtTime(s){const m=Math.floor(s/60),sc=Math.floor(s%60);return`${m}:${sc.toString().padStart(2,'0')}`;}
+function refreshScanBar(){
+  const n=frames.length;
+  const sb=document.getElementById('scanBar');
+  const sm=document.getElementById('scanSummary');
+  if(n>0){
+    sb.style.display='block';
+    sm.innerHTML=`<span class="sc-chip">📂 ${n} frame${n>1?'s':''}</span><span class="sc-chip">📍 ${STATE_META[selectedState].label}</span>`;
+  }else if(videoFile){
+    sb.style.display='block';
+    const cnt=Math.min(Math.ceil(videoDuration),120);
+    sm.innerHTML=`<span class="sc-chip">🎬 ${videoFile.name}</span><span class="sc-chip">⏱ ${fmtTime(videoDuration)} → ~${cnt} frames</span>`;
+  }else{sb.style.display='none';}
+}
+
+// ─── Vehicle registry ─────────────────────────────────────────────────────────
+function normPlate(p){return p?p.replace(/[\s\-\.]/g,'').toUpperCase():null;}
+function getOrCreate(plate,type,color,description){
+  const np=normPlate(plate);
+  // Exact plate match
+  if(np&&vehicleRegistry[np]){
+    const v=vehicleRegistry[np];
+    if(description&&!v.description)v.description=description;
+    return v;
+  }
+  // Fuzzy plate match against existing plated vehicles
+  if(np){
+    const fuzzyMatch=Object.values(vehicleRegistry).find(v=>!v.autoNamed&&platesSimilar(v.plateRaw,plate));
+    if(fuzzyMatch){
+      log(`🔗 Fuzzy plate match: ${plate} ≈ ${fuzzyMatch.displayName}`);
+      if(np.length>(fuzzyMatch.key.length))fuzzyMatch.plateRaw=plate;
+      if(description&&!fuzzyMatch.description)fuzzyMatch.description=description;
+      return fuzzyMatch;
+    }
+  }
+  const t=type||'other';
+  // Description similarity match against auto-named same-type vehicles (pre-dedupe hint)
+  if(!np&&description){
+    const descMatch=Object.values(vehicleRegistry).find(v=>v.autoNamed&&v.type===t&&descSim(v.description,description)>0.45);
+    if(descMatch){
+      log(`🔗 Description match: new ${VEH_LABEL[t]} ≈ ${descMatch.displayName}`);
+      if(!descMatch.description||description.length>descMatch.description.length)descMatch.description=description;
+      return descMatch;
+    }
+  }
+  let key,displayName,autoNamed;
+  if(np){key=np;displayName=plate.toUpperCase();autoNamed=false;}
+  else{
+    vehicleCounters[t]=(vehicleCounters[t]||0)+1;
+    key=`_${VEH_LABEL[t]}_${vehicleCounters[t]}`;
+    displayName=`${VEH_LABEL[t]} ${vehicleCounters[t]}`;
+    autoNamed=true;
+  }
+  vehicleRegistry[key]={key,displayName,type:t,color:color||null,plateRaw:plate||null,autoNamed,description:description||null,violations:[],bestFrame:null,bestConf:0,rcData:null,rcChecked:false,firstSeen:Date.now()};
+  return vehicleRegistry[key];
+}
+function addViol(veh,v,annotated){
+  if(veh.violations.some(x=>x.type===v.type)){log(`⟳ SKIP dup: ${veh.displayName} — ${v.typeLabel}`);return false;}
+  veh.violations.push(v);
+  if(!veh.bestFrame||(v.confidence||0)>veh.bestConf){veh.bestFrame=annotated;veh.bestConf=v.confidence||0;}
+  return true;
+}
+
+// ─── Bounding box drawing ─────────────────────────────────────────────────────
+function drawRR(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath();}
+function drawCorners(ctx,px,py,pw,ph,cs,lw,col){
+  ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.lineCap='round';
+  [[px,py+cs,px,py,px+cs,py],[px+pw-cs,py,px+pw,py,px+pw,py+cs],[px,py+ph-cs,px,py+ph,px+cs,py+ph],[px+pw-cs,py+ph,px+pw,py+ph,px+pw,py+ph-cs]].forEach(([x1,y1,x2,y2,x3,y3])=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineTo(x3,y3);ctx.stroke();});
+}
+async function annotateImage(dataUrl,violations,vehicleDisplayName){
+  return new Promise(res=>{
+    const img=new Image();
+    img.onload=()=>{
+      const cv=document.createElement('canvas');cv.width=img.naturalWidth||img.width;cv.height=img.naturalHeight||img.height;
+      const ctx=cv.getContext('2d');ctx.drawImage(img,0,0);
+      const W=cv.width,H=cv.height,LW=Math.max(3,Math.round(W/180));
+      const SEV={high:'#FF3B30',medium:'#FF9F0A'};
+      violations.forEach(v=>{
+        const col=SEV[v.severity]||'#FF3B30';
+        if(v.bbox&&v.bbox.length===4){
+          const[x1,y1,x2,y2]=v.bbox,px=x1*W,py=y1*H,pw=(x2-x1)*W,ph=(y2-y1)*H;
+          if(pw<4||ph<4)return;
+          ctx.fillStyle=col+'28';ctx.fillRect(px,py,pw,ph);
+          ctx.strokeStyle='rgba(255,255,255,0.9)';ctx.lineWidth=LW+4;ctx.strokeRect(px,py,pw,ph);
+          ctx.strokeStyle=col;ctx.lineWidth=LW;ctx.strokeRect(px,py,pw,ph);
+          drawCorners(ctx,px,py,pw,ph,Math.min(pw,ph)*.22,LW+3,col);
+          const lbl=(V_LABELS[v.type]||v.type).toUpperCase();
+          const fs=Math.max(13,Math.min(W/45,26));ctx.font=`bold ${fs}px -apple-system,sans-serif`;
+          const tw=ctx.measureText(lbl).width,lh=fs+14,lx=px,ly=py>=lh+4?py-lh-2:py+ph+2;
+          ctx.fillStyle='rgba(0,0,0,0.82)';drawRR(ctx,lx,ly,tw+20,lh,4);ctx.fill();
+          ctx.fillStyle=col;ctx.fillRect(lx,ly,5,lh);
+          ctx.fillStyle='#fff';ctx.fillText(lbl,lx+12,ly+lh-6);
+        }
+        if(v.plate&&v.plate_bbox&&v.plate_bbox.length===4){
+          const[x1,y1,x2,y2]=v.plate_bbox,px=x1*W,py=y1*H,pw=(x2-x1)*W,ph=(y2-y1)*H;
+          if(pw<4||ph<4)return;
+          ctx.strokeStyle='rgba(255,255,255,0.9)';ctx.lineWidth=LW+3;ctx.strokeRect(px,py,pw,ph);
+          ctx.strokeStyle='#007AFF';ctx.lineWidth=LW;ctx.strokeRect(px,py,pw,ph);
+          const fs=Math.max(12,Math.min(W/55,20));ctx.font=`bold ${fs}px monospace`;
+          const lbl='🚘 '+v.plate,tw=ctx.measureText(lbl).width,lh=fs+10;
+          ctx.fillStyle='rgba(0,20,60,0.88)';ctx.fillRect(px,py+ph,tw+12,lh);
+          ctx.fillStyle='#fff';ctx.fillText(lbl,px+6,py+ph+lh-4);
+        }
+      });
+      // Large vehicle ID stamp bottom-left of frame
+      if(vehicleDisplayName){
+        const fs=Math.max(14,Math.min(W/30,32));ctx.font=`bold ${fs}px -apple-system,sans-serif`;
+        const lbl=`▶ ${vehicleDisplayName}`,tw=ctx.measureText(lbl).width,lh=fs+14;
+        const px=10,py=H-10-lh;
+        ctx.fillStyle='rgba(83,74,183,0.92)';drawRR(ctx,px,py,tw+20,lh,6);ctx.fill();
+        ctx.fillStyle='#fff';ctx.fillText(lbl,px+10,py+lh-6);
+      }
+      res(cv.toDataURL('image/jpeg',0.93));
+    };img.onerror=()=>res(dataUrl);img.src=dataUrl;
+  });
+}
+
+// ─── API helpers ──────────────────────────────────────────────────────────────
+async function callAPI(b64,mime,prompt){
+  if(cfg.provider==='anthropic'){
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':cfg.key,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:cfg.model,max_tokens:1400,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:mime,data:b64}},{type:'text',text:prompt}]}]})});
+    if(!r.ok){const e=await r.json();throw new Error(e.error?.message||'API '+r.status);}
+    return(await r.json()).content[0].text;
+  }else if(cfg.provider==='gemini'){
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent?key=${cfg.key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{inline_data:{mime_type:mime,data:b64}},{text:prompt}]}]})});
+    if(!r.ok){const e=await r.json();throw new Error(e.error?.message||'API '+r.status);}
+    return(await r.json()).candidates[0].content.parts[0].text;
+  }else{
+    const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${cfg.key}`},body:JSON.stringify({model:cfg.model,max_tokens:1400,messages:[{role:'user',content:[{type:'image_url',image_url:{url:`data:${mime};base64,${b64}`}},{type:'text',text:prompt}]}]})});
+    if(!r.ok){const e=await r.json();throw new Error(e.error?.message||'API '+r.status);}
+    return(await r.json()).choices[0].message.content;
+  }
+}
+async function checkVahan(plate){
+  if(!cfg.rapidApiKey||!plate)return null;
+  try{
+    const r=await fetch(`https://rto-vehicle-information-verification-india.p.rapidapi.com/api/vehicleinfo/${normPlate(plate)}`,{headers:{'X-RapidAPI-Key':cfg.rapidApiKey,'X-RapidAPI-Host':'rto-vehicle-information-verification-india.p.rapidapi.com'}});
+    if(!r.ok)return null;
+    const d=await r.json();return d.result||d;
+  }catch(e){log(`⚠ Vahan API error for ${plate}: ${e.message}`);return null;}
+}
+const TRIAGE_P=`Quick dashcam scan. These are frames extracted from a moving vehicle's dashcam — other vehicles may be in motion. Does this frame show any traffic violations? Return ONLY valid JSON: {"has_violation":false,"types":[],"confidence":0.0} — use keys: ${ALL_KEYS.join(',')}.`;
+function deepPrompt(){
+  const sm=STATE_META[selectedState];
+  return`You are a strict expert traffic violation analyst. These frames are from dashcam video — vehicles may be in motion/blurred.
+State: ${sm.city} | Law: ${sm.law}
+
+PLATE READING (highest priority):
+- Check FRONT and REAR of every vehicle
+- Partial plates (even 3 chars) are valuable — write what you see
+- If unsure of a character use ? (e.g. MH01?B1234)
+
+STRICT VIOLATION RULES — when in doubt, DO NOT flag:
+▸ rider_helmet / pillion_helmet: ONLY flag if bare head clearly visible (hair/scalp/face, zero head protection).
+  If any helmet, hard hat, turban, or cap is present → NOT a violation.
+  If head is blurred, cropped, or in shadow → DO NOT flag. Min confidence: 0.85.
+▸ driver_seatbelt / copax_seatbelt / rear_seatbelt: ONLY flag if torso clearly visible AND no diagonal strap crosses it.
+  If seat area obscured → DO NOT flag. Min confidence: 0.80.
+▸ triple_riding: ONLY flag if 3+ distinct bodies clearly countable on one two-wheeler. Min confidence: 0.85.
+▸ red_light: ONLY flag if signal clearly RED and vehicle is crossing stop line. Min confidence: 0.85.
+▸ All others: minimum confidence 0.75. If uncertain → skip.
+
+For each vehicle with a qualifying violation return:
+{"type":"<key>","severity":"high|medium","description":"precise visual evidence","confidence":0.0,
+"bbox":[x1,y1,x2,y2],"plate":"plate or partial or null","plate_bbox":[x1,y1,x2,y2],
+"vehicle_type":"motorcycle|car|truck|auto|bus|other","vehicle_color":"color",
+"vehicle_description":"make/model if known, color, distinctive features (stickers, dents, livery, load) — for cross-frame identity",
+"action_date":"DD-MM-YYYY from timestamp overlay or null","action_time":"HH:MM:SS from timestamp or null",
+"location":"GPS/street/landmark visible on frame or null"}
+
+Violation keys: ${ALL_KEYS.join(', ')}
+bbox/plate_bbox: 0.0–1.0 normalized. bbox = entire vehicle body.
+DO NOT include violations with confidence < 0.75.
+Return ONLY a JSON array. If nothing qualifies: []`;}
+
+// ─── Fuzzy plate matching ─────────────────────────────────────────────────────
+function platesSimilar(p1,p2){
+  if(!p1||!p2)return false;
+  const n1=normPlate(p1),n2=normPlate(p2);
+  if(n1===n2)return true;
+  if(n1.length<4||n2.length<4)return false;
+  if(n1.includes(n2)||n2.includes(n1))return true;
+  if(n1.slice(-4)===n2.slice(-4))return true;
+  if(n1.slice(0,4)===n2.slice(0,4))return true;
+  let common=0;const short=n1.length<n2.length?n1:n2,long=n1.length<n2.length?n2:n1;
+  for(let i=0;i<short.length;i++)if(short[i]!=='?'&&long[i]===short[i])common++;
+  return common>=Math.max(4,short.length*.65);
+}
+
+// ─── Description word-overlap similarity ──────────────────────────────────────
+function descSim(d1,d2){
+  if(!d1||!d2)return 0;
+  const w=s=>new Set(s.toLowerCase().split(/\W+/).filter(x=>x.length>3));
+  const a=w(d1),b=w(d2);
+  const common=[...a].filter(x=>b.has(x)).length;
+  return common/Math.max(a.size,b.size,1);
+}
+
+// ─── Phase UI helpers ─────────────────────────────────────────────────────────
+
+
+// ─── Multi-image deduplication call ──────────────────────────────────────────
+async function callDedupeAPI(vehicles){
+  const content=[];
+  vehicles.forEach((veh,i)=>{
+    const b64=veh.bestFrame.split(',')[1];
+    if(cfg.provider==='anthropic'){
+      content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}});
+      content.push({type:'text',text:`Image ${i+1}: "${veh.displayName}" — ${veh.type}, ${veh.color||'unknown color'}${veh.description?' — '+veh.description:''}`});
+    }else{
+      content.push({type:'image_url',image_url:{url:`data:image/jpeg;base64,${b64}`}});
+      content.push({type:'text',text:`Image ${i+1}: "${veh.displayName}"`});
+    }
+  });
+  const instrText=`These annotated dashcam frames show vehicles flagged for violations. Some may be the SAME vehicle seen in different frames.
+Examine each image carefully. Which images show the SAME physical vehicle (matching color, make, body shape, partial plate, livery)?
+Return ONLY a JSON array of groups. Each group = array of display names that are the same physical vehicle.
+Example if Image 1 and 3 are same car: [["${vehicles[0]?.displayName}","${vehicles[2]?.displayName||vehicles[0]?.displayName}"],["${vehicles[1]?.displayName||vehicles[0]?.displayName}"]]
+Be CONSERVATIVE — only group if you are ≥90% confident they are the same vehicle.`;
+  if(cfg.provider==='anthropic'){
+    content.push({type:'text',text:instrText});
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':cfg.key,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:cfg.model,max_tokens:400,messages:[{role:'user',content}]})});
+    if(!r.ok)return null;
+    return(await r.json()).content[0].text;
+  }else if(cfg.provider==='openai'){
+    content.push({type:'text',text:instrText});
+    const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${cfg.key}`},body:JSON.stringify({model:cfg.model,max_tokens:400,messages:[{role:'user',content}]})});
+    if(!r.ok)return null;
+    return(await r.json()).choices[0].message.content;
+  }else{
+    // Gemini: text-only dedup using descriptions
+    const descText=vehicles.map((v,i)=>`Image ${i+1}: "${v.displayName}" — ${v.type}, ${v.color||''}, ${v.description||'no description'}`).join('\n');
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent?key=${cfg.key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:descText+'\n\n'+instrText}]}]})});
+    if(!r.ok)return null;
+    return(await r.json()).candidates[0].content.parts[0].text;
+  }
+}
+
+// ─── Phase 3.5: Visual cross-frame deduplication ─────────────────────────────
+async function deduplicateVehicles(){
+  const auto=Object.values(vehicleRegistry).filter(v=>v.autoNamed&&v.bestFrame);
+  if(auto.length<2){log('ℹ Dedupe: <2 auto-named vehicles, skipping.');return;}
+  const byType={};
+  auto.forEach(v=>{(byType[v.type]||(byType[v.type]=[])).push(v);});
+  let mergeCount=0;
+  for(const[type,vehs] of Object.entries(byType)){
+    if(vehs.length<2)continue;
+    const batches=[];
+    for(let i=0;i<vehs.length;i+=4)batches.push(vehs.slice(i,i+4));
+    for(const batch of batches){
+      if(batch.length<2)continue;
+      log(`🔍 Dedupe comparing ${batch.map(v=>v.displayName).join(', ')}…`);
+      let raw;
+      try{raw=await callDedupeAPI(batch);}catch(e){log('⚠ Dedupe API error: '+e.message);continue;}
+      if(!raw)continue;
+      let groups;
+      try{groups=JSON.parse(raw.replace(/```json\n?/g,'').replace(/```/g,'').trim());}catch(e){log('⚠ Dedupe parse error');continue;}
+      for(const group of groups){
+        if(!Array.isArray(group)||group.length<2)continue;
+        const resolved=group.map(name=>batch.find(v=>v.displayName===name)).filter(Boolean);
+        if(resolved.length<2)continue;
+        // Sort by bestConf descending — primary is most confident
+        resolved.sort((a,b)=>b.bestConf-a.bestConf);
+        const primary=resolved[0];
+        for(let i=1;i<resolved.length;i++){
+          const dup=resolved[i];
+          log(`🔗 Merging ${dup.displayName} → ${primary.displayName}`);
+          dup.violations.forEach(v=>addViol(primary,v,dup.bestFrame));
+          if((dup.bestConf||0)>(primary.bestConf||0)){primary.bestFrame=dup.bestFrame;primary.bestConf=dup.bestConf;}
+          // Remove dup card from DOM
+          const dupCard=document.getElementById('vc-'+dup.key.replace(/[^a-zA-Z0-9]/g,'_'));
+          if(dupCard)dupCard.remove();
+          delete vehicleRegistry[dup.key];
+          mergeCount++;
+        }
+        renderOrUpdateVehicleCard(primary);
+      }
+    }
+  }
+  log(`✓ Dedupe complete: ${mergeCount} vehicle(s) merged.`);
+  updateRegStats();
+}
+
+
+// ─── Phase UI helpers ─────────────────────────────────────────────────────────
+function setPh(n,state,icon){const i=document.getElementById(`ph${n}icon`);i.className='ph-icon '+(state==='active'?'active':state==='done'?'done':'');i.textContent=icon;}
+function phD(n,t){document.getElementById(`ph${n}detail`).textContent=t;}
+function phF(n,p){document.getElementById(`ph${n}fill`).style.width=p+'%';}
+function stopScan(){shouldStop=true;const sb=document.getElementById('stopBtn');if(sb){sb.disabled=true;sb.textContent='⏹ Stopping…';}log('⏹ Stop requested.');}
+
+// ─── Video extraction ─────────────────────────────────────────────────────────
+async function extractVideoFrames(){
+  const count=Math.min(Math.ceil(videoDuration/1),120);
+  frames=frames.filter(f=>f.source!=='video');
+  document.getElementById('videoFrameGrid').innerHTML='';
+  document.getElementById('ph1row').style.display='flex';setPh(1,'active','🎞️');
+  const video=document.createElement('video');video.src=URL.createObjectURL(videoFile);video.muted=true;video.preload='auto';
+  const cv=document.createElement('canvas');const ctx=cv.getContext('2d');
+  await new Promise(res=>{video.onloadedmetadata=res;video.load();});
+  cv.width=video.videoWidth;cv.height=video.videoHeight;
+  for(let i=0;i<count;i++){
+    if(shouldStop)break;
+    const t=i*(videoDuration/count);
+    await new Promise(res=>{const fn=()=>{video.removeEventListener('seeked',fn);res();};video.addEventListener('seeked',fn);video.currentTime=t;});
+    ctx.drawImage(video,0,0);
+    const du=cv.toDataURL('image/jpeg',0.8);
+    const id=`vid-${i}`;
+    // Compute wall time for this frame
+    let frameWallTime=null;
+    if(videoLastModified){
+      const wt=new Date(videoLastModified.getTime()+t*1000);
+      frameWallTime=wt.toLocaleString('en-IN');
+    }
+    frames.push({id,name:`${videoFile.name}@${fmtTime(t)}`,dataUrl:du,b64:du.split(',')[1],mime:'image/jpeg',source:'video',videoTimestamp:t,wallTime:frameWallTime});
+    renderThumb(id,du,fmtTime(t),'videoFrameGrid');
+    phF(1,Math.round((i+1)/count*100));phD(1,`${i+1}/${count} frames`);
+  }
+  URL.revokeObjectURL(video.src);setPh(1,'done','✓');
+}
+
+// ─── Main scan ────────────────────────────────────────────────────────────────
+async function startScan(){
+  shouldStop=false;
+  vehicleRegistry={};vehicleCounters={motorcycle:0,car:0,truck:0,auto:0,bus:0,other:0};
+  analysedCount=0;
+  document.getElementById('scanBtn').disabled=true;document.getElementById('scanBtn').textContent='Scanning…';
+  document.getElementById('stopBtn').style.display='block';document.getElementById('stopBtn').disabled=false;document.getElementById('stopBtn').textContent='⏹ Stop';
+  document.getElementById('progressCard').style.display='block';
+  document.getElementById('registrySection').style.display='block';
+  document.getElementById('vehicleList').innerHTML='';document.getElementById('logBox').textContent='';
+  document.getElementById('sheetsBar').style.display='none';
+  updateRegStats();
+
+  if(currentTab==='video'&&frames.filter(f=>f.source==='video').length===0&&videoFile)
+    await extractVideoFrames();
+
+  const allFrames=frames.slice();
+  if(!allFrames.length){alert('No frames to scan.');document.getElementById('scanBtn').disabled=false;document.getElementById('scanBtn').textContent='🔍 Scan';return;}
+
+  // ── PHASE 2: Triage ──
+  setPh(2,'active','🔍');phD(2,`Scanning ${allFrames.length} frames…`);
+  const flagged=[];
+  for(let i=0;i<allFrames.length;i++){
+    if(shouldStop){log('⏹ Stopped (triage).');break;}
+    const fr=allFrames[i];
+    try{
+      const raw=await callAPI(fr.b64,fr.mime,TRIAGE_P);
+      const t=JSON.parse(raw.replace(/```json\n?/g,'').replace(/```/g,'').trim());
+      if(t.has_violation){flagged.push(fr);markFlagged(fr.id);}
+      log(`${t.has_violation?'⚠':'✓'} ${fr.name}`);
+    }catch(e){log(`✗ triage ${fr.name}: ${e.message}`);}
+    phF(2,Math.round((i+1)/allFrames.length*100));
+    phD(2,`${i+1}/${allFrames.length} checked · ${flagged.length} flagged`);
+  }
+  setPh(2,'done','✓');phD(2,`${allFrames.length} scanned · ${flagged.length} violation frames`);
+
+  if(!flagged.length){
+    setPh(3,'done','✓');phD(3,'No violations found.');
+    document.getElementById('vehicleList').innerHTML='<div style="text-align:center;padding:28px;color:var(--tx3)"><div style="font-size:28px">✅</div><p style="font-size:13px;margin-top:8px">No violations detected.</p></div>';
+    finishScan();return;
+  }
+
+  // ── PHASE 3: Deep analysis ──
+  setPh(3,'active','📋');phD(3,`Analysing ${flagged.length} violation frames…`);
+  const DP=deepPrompt();
+  for(let i=0;i<flagged.length;i++){
+    if(shouldStop){log('⏹ Stopped (deep).');break;}
+    const fr=flagged[i];
+    log(`→ Deep: ${fr.name}`);
+    try{
+      const raw=await callAPI(fr.b64,fr.mime,DP);
+      const found=JSON.parse(raw.replace(/```json\n?/g,'').replace(/```/g,'').trim()).filter(v=>(v.severity==='high'||v.severity==='medium')&&(v.confidence||0)>=0.75);
+      analysedCount++;
+      for(const v of found){
+        const veh=getOrCreate(v.plate,v.vehicle_type,v.vehicle_color,v.vehicle_description);
+        const enriched={
+          type:v.type,typeLabel:V_LABELS[v.type]||v.type,severity:v.severity,
+          fine:FINES[selectedState][v.type]||null,
+          description:v.description,confidence:v.confidence||0,
+          frameName:fr.name,videoTimestamp:fr.videoTimestamp,wallTime:fr.wallTime,
+          bbox:v.bbox,plate:v.plate,plate_bbox:v.plate_bbox,
+          actionDate:v.action_date||null,actionTime:v.action_time||null,location:v.location||null
+        };
+        const annotated=await annotateImage(fr.dataUrl,[v],veh.displayName);
+        if(addViol(veh,enriched,annotated)){
+          log(`⚠ ${veh.displayName}: ${enriched.typeLabel}`);
+          renderOrUpdateVehicleCard(veh);
+        }
+      }
+    }catch(e){log(`✗ deep ${fr.name}: ${e.message}`);}
+    phF(3,Math.round((i+1)/flagged.length*100));
+    phD(3,`${i+1}/${flagged.length} · ${Object.keys(vehicleRegistry).length} vehicles · ${totalViolations()} violations`);
+    updateRegStats();
+  }
+  setPh(3,'done','✓');phD(3,`Complete · ${Object.keys(vehicleRegistry).length} vehicles · ${totalViolations()} violations`);
+
+  // ── PHASE 3.5: Visual cross-frame deduplication ──
+  {
+    const auto=Object.values(vehicleRegistry).filter(v=>v.autoNamed&&v.bestFrame);
+    if(auto.length>=2&&!shouldStop){
+      document.getElementById('ph35row').style.display='flex';
+      setPh('35','active','🔁');phD('35',`Comparing ${auto.length} unplated vehicles across frames…`);
+      await deduplicateVehicles();
+      setPh('35','done','✓');phD('35',`Deduplication complete · ${Object.keys(vehicleRegistry).length} unique vehicles`);
+    }
+  }
+
+  // ── PHASE 4: Vahan lookup ──
+  if(cfg.rapidApiKey){
+    const plated=Object.values(vehicleRegistry).filter(v=>!v.autoNamed&&!v.rcChecked);
+    if(plated.length){
+      document.getElementById('ph4row').style.display='flex';
+      setPh(4,'active','🚗');phD(4,`Checking ${plated.length} plates…`);
+      for(let i=0;i<plated.length;i++){
+        if(shouldStop)break;
+        const veh=plated[i];
+        log(`→ Vahan: ${veh.displayName}`);
+        veh.rcData=await checkVahan(veh.plateRaw||veh.displayName);
+        veh.rcChecked=true;
+        renderOrUpdateVehicleCard(veh);
+        phF(4,Math.round((i+1)/plated.length*100));phD(4,`${i+1}/${plated.length} checked`);
+      }
+      setPh(4,'done','✓');phD(4,'RC lookup complete');
+    }
+  }
+  finishScan();
+}
+function markFlagged(id){const el=document.getElementById('th-'+id);if(el)el.classList.add('flagged');}
+function totalViolations(){return Object.values(vehicleRegistry).reduce((s,v)=>s+v.violations.length,0);}
+function finishScan(){
+  document.getElementById('stopBtn').style.display='none';
+  document.getElementById('scanBtn').disabled=false;document.getElementById('scanBtn').textContent='🔍 Re-scan';
+  const tv=totalViolations();
+  if(tv>0&&cfg.sheetsUrl){
+    document.getElementById('sheetsBar').style.display='flex';
+    document.getElementById('sheetsCount').textContent=tv;
+  }
+  updateRegStats();
+}
+
+// ─── Registry stats ───────────────────────────────────────────────────────────
+function updateRegStats(){
+  const vehs=Object.keys(vehicleRegistry).length;
+  const vols=totalViolations();
+  const plates=Object.values(vehicleRegistry).filter(v=>!v.autoNamed).length;
+  document.getElementById('regStats').innerHTML=`
+    <div class="rstat"><div class="rstat-n">${vehs}</div><div class="rstat-l">Vehicles</div></div>
+    <div class="rstat"><div class="rstat-n">${vols}</div><div class="rstat-l">Violations</div></div>
+    <div class="rstat"><div class="rstat-n">${plates}</div><div class="rstat-l">Plates read</div></div>`;
+}
+
+// ─── Vehicle card rendering ───────────────────────────────────────────────────
+function renderOrUpdateVehicleCard(veh){
+  let card=document.getElementById('vc-'+veh.key.replace(/[^a-zA-Z0-9]/g,'_'));
+  if(!card){
+    card=document.createElement('div');card.className='veh-card';card.id='vc-'+veh.key.replace(/[^a-zA-Z0-9]/g,'_');
+    document.getElementById('vehicleList').appendChild(card);
+  }
+  const sevColors={high:'var(--redl)',medium:'var(--oral)'};
+  const icon=VEH_ICON[veh.type]||'🚘';
+  const typeLbl=VEH_LABEL[veh.type]||'Vehicle';
+  const plateBadge=veh.plateRaw
+    ?`<span class="plate-tag">${veh.displayName}</span>`
+    :`<span class="unknown-tag">Plate not detected — auto-named</span>`;
+  const colorBadge=veh.color?`<span class="veh-badge">🎨 ${veh.color}</span>`:'';
+  const rcSection=buildRcSection(veh);
+  const locations=[...new Set(veh.violations.filter(v=>v.location).map(v=>v.location))];
+  const locHtml=locations.length?`<div class="loc-row">📍 <strong>${locations.join(' / ')}</strong></div>`:'';
+  const times=[...new Set(veh.violations.filter(v=>v.actionTime||v.wallTime).map(v=>v.actionTime||v.wallTime))];
+  const timeHtml=times.length?`<div class="loc-row">🕐 <strong>${times[0]}</strong>${veh.violations[0]?.actionDate?' · '+veh.violations[0].actionDate:''}</div>`:'';
+  const violsHtml=veh.violations.map(v=>`
+    <div class="viol-row">
+      <div class="sev-dot ${v.severity}"></div>
+      <div class="viol-info">
+        <div class="viol-name">${v.typeLabel}</div>
+        ${v.fine?`<div class="viol-fine">💰 ${v.fine}</div>`:''}
+        <div class="viol-desc">${v.description}</div>
+        <div class="viol-meta">Confidence ${Math.round(v.confidence*100)}% · ${v.frameName}${v.videoTimestamp!=null?' @ '+fmtTime(v.videoTimestamp):''}</div>
+      </div>
+    </div>`).join('');
+  const frameHtml=veh.bestFrame?`<div class="veh-frame"><img src="${veh.bestFrame}" alt="violation frame"><div class="veh-frame-id">${icon} ${veh.displayName}</div></div>`:'';
+  const vahanLink=veh.plateRaw?`<a href="https://parivahan.gov.in/rcdlstatus/" target="_blank" class="btn-link">🔍 RC Details</a><a href="https://echallan.parivahan.gov.in/index/accused-challan" target="_blank" class="btn-link">📋 eChallan</a>`:'';
+  card.innerHTML=`
+    <div class="veh-header">
+      <div class="veh-icon">${icon}</div>
+      <div style="flex:1">
+        <div class="veh-title">${veh.displayName}</div>
+        <div class="veh-sub">${typeLbl} · ${veh.violations.length} violation${veh.violations.length>1?'s':''}</div>
+        <div class="veh-badge-row">${plateBadge}${colorBadge}</div>
+      </div>
+    </div>
+    ${frameHtml}
+    <div class="veh-body">
+      ${timeHtml}${locHtml}
+      <div class="viols-list">${violsHtml}</div>
+      ${rcSection}
+      <div class="veh-actions">${vahanLink}</div>
+    </div>`;
+}
+function buildRcSection(veh){
+  if(!cfg.rapidApiKey)return'';
+  if(!veh.rcChecked&&!veh.autoNamed)
+    return`<div class="rc-section"><div class="lbl" style="margin-bottom:0">RC / Owner</div><div class="rc-loader"><div class="spin-sm"></div>Checking Vahan…</div></div>`;
+  if(!veh.rcData)
+    return veh.autoNamed?'':`<div class="rc-section"><div class="lbl" style="margin-bottom:4px">RC / Owner</div><div style="font-size:11px;color:var(--tx3)">Plate not confirmed — Vahan lookup skipped.</div></div>`;
+  const d=veh.rcData;
+  const rows=[
+    d.owner_name?`<span class="rc-item"><strong>Owner:</strong> ${d.owner_name}</span>`:'',
+    d.registration_date?`<span class="rc-item"><strong>Reg:</strong> ${d.registration_date}</span>`:'',
+    d.vehicle_class?`<span class="rc-item"><strong>Class:</strong> ${d.vehicle_class}</span>`:'',
+    d.fuel_type?`<span class="rc-item"><strong>Fuel:</strong> ${d.fuel_type}</span>`:'',
+    d.insurance_validity?`<span class="rc-item"><strong>Insurance:</strong> ${d.insurance_validity}</span>`:'',
+    d.fitness_upto?`<span class="rc-item"><strong>Fitness:</strong> ${d.fitness_upto}</span>`:'',
+  ].filter(Boolean).join('');
+  return`<div class="rc-section"><div class="lbl" style="margin-bottom:6px">RC / Owner (Vahan)</div><div class="rc-row">${rows||'<span style="font-size:11px;color:var(--tx3)">No data returned.</span>'}</div></div>`;
+}
+
+// ─── Google Sheets export ─────────────────────────────────────────────────────
+async function exportToSheets(){
+  if(!cfg.sheetsUrl){alert('Set Google Sheets webhook URL in setup.');return;}
+  const btn=document.getElementById('sheetsBtn');btn.disabled=true;btn.textContent='Exporting…';
+  const analysisTs=new Date().toLocaleString('en-IN');
+  const rows=[];
+  Object.values(vehicleRegistry).forEach(veh=>{
+    const allViols=veh.violations.map(v=>v.typeLabel).join('; ');
+    const allFines=veh.violations.map(v=>v.fine||'').filter(Boolean).join('; ');
+    veh.violations.forEach(v=>{
+      rows.push([
+        v.actionDate||'',v.actionTime||v.wallTime||'',analysisTs,
+        v.location||'',
+        veh.displayName,VEH_LABEL[veh.type]||veh.type,veh.color||'',
+        v.typeLabel,v.severity,v.fine||'',
+        STATE_META[selectedState].label,v.frameName||'',
+        veh.rcData?.owner_name||'',veh.rcData?.insurance_validity||'',
+        veh.rcData?'Verified':'Not checked','See app'
+      ]);
+    });
+  });
+  try{
+    const r=await fetch(cfg.sheetsUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rows})});
+    const d=await r.json();
+    if(d.ok){btn.textContent=`✓ ${d.added} rows exported`;btn.style.background='#1a7a57';}
+    else{btn.textContent='Export failed';btn.disabled=false;log('Sheets error: '+d.error);}
+  }catch(e){btn.textContent='Export failed';btn.disabled=false;log('Sheets error: '+e.message);}
+}
+function log(m){const lb=document.getElementById('logBox');lb.textContent+=(lb.textContent?'\n':'')+m;lb.scrollTop=lb.scrollHeight;}
+</script>
+</body>
+</html>
